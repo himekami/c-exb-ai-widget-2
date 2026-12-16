@@ -1,0 +1,19 @@
+{
+  "name": "c-exb-ai-widget-2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development tooling (tests and type checks) for the AI Assistant ExB widget",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:bundle": "esbuild widgets/ai-assistant/src/runtime/widget.tsx widgets/ai-assistant/src/setting/setting.tsx --bundle --platform=browser --format=esm --jsx=automatic --external:jimu-core --external:jimu-arcgis --external:jimu-ui --external:'jimu-ui/*' --external:jimu-for-builder --external:react --external:'react/*' --outdir=.bundle-check --log-level=warning",
+    "check": "npm run typecheck && npm test && npm run check:bundle"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "exb-ai-assistant-widget",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Assistant widget for ArcGIS Experience Builder Developer Edition 1.22",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "jstat": "^1.9.6",
+    "simple-statistics": "^8.0.0"
+  }
+}

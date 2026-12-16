@@ -1,0 +1,19 @@
+{
+  "name": "ai-assistant",
+  "label": "AI Assistant",
+  "type": "widget",
+  "version": "1.22.0",
+  "exbVersion": "1.22.0",
+  "author": "",
+  "description": "Chat assistant for statistical analysis and map actions. Data stays in the browser; only aggregates go to the AI provider.",
+  "copyright": "",
+  "license": "",
+  "properties": {
+    "hasConfig": true
+  },
+  "translatedLocales": ["en", "ms"],
+  "defaultSize": {
+    "width": 420,
+    "height": 640
+  }
+}
