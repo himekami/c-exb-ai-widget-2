@@ -40,6 +40,9 @@ export function buildSystemPrompt (adminPrompt: string, vars: PromptVars, catalo
     [SAFETY_RULES, topicRule(guard)].filter(Boolean).join('\n'),
     `Minimum group size: ${guard.minGroupSize}. Min/max values: ${guard.allowExtremes ? 'allowed' : 'not available'}.`
   ]
+  if (guard.enabledToolGroups.includes('infographics')) {
+    parts.push('Charts: when a chart would help, first run a statistics tool, then call make_chart (or make_infographic for several figures) with its result_id. The chart appears in the chat with real names and exact numbers, so do not repeat every figure in your text; point out what matters.')
+  }
   if (!usesCatalogVar) parts.push(`Layers available (fields with "coded": true return value codes):\n${catalogJson}`)
   if (vars.locale?.toLowerCase().startsWith('ms')) parts.push('The app language is Bahasa Melayu; reply in Bahasa Melayu unless the user writes in another language.')
   return parts.join('\n\n')

@@ -41,6 +41,7 @@ export default {
   groupDiscovery: 'Penemuan lapisan',
   groupStatistics: 'Statistik',
   groupMap: 'Tindakan peta',
+  groupInfographics: 'Carta dan infografik',
   confirmMapActions: 'Tanya sebelum mengubah peta',
   piiCheck: 'Beri amaran sebelum menghantar data peribadi',
   blockedPhrases: 'Frasa disekat (satu setiap baris)',

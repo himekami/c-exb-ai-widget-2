@@ -9,8 +9,9 @@ import type { DataService } from '../data/service'
 import type { CategoryMasker } from '../privacy/masker'
 import type { MapController } from '../map/controller'
 import { RateLimiter, containsBlockedPhrase, detectPii, type PiiKind } from '../privacy/guard'
-import { ResultStore, type ToolContext, type ToolDef, activeTools, toSpecs, validateArgs } from '../tools'
+import { ResultStore, type ToolContext, type ToolDef, type ToolView, activeTools, toSpecs, validateArgs } from '../tools'
 import { buildSystemPrompt, type PromptVars } from './prompt'
+import type { VizText } from '../viz/text'
 
 export interface OrchestratorDeps {
   adapter: LlmAdapter
@@ -20,6 +21,8 @@ export interface OrchestratorDeps {
   map: MapController | null
   promptVars: PromptVars
   now?: () => number
+  /** Chart wording in the app language. */
+  vizText?: VizText
 }
 
 export interface ToolEvent {
@@ -31,6 +34,8 @@ export interface ToolEvent {
   summary?: string
   error?: string
   resultId?: string
+  /** Chart or infographic to draw (display only). */
+  view?: ToolView
 }
 
 export interface TurnCallbacks {
@@ -119,7 +124,8 @@ export class Orchestrator {
       guard: g,
       map: this.deps.map,
       results: this.results,
-      signal
+      signal,
+      text: this.deps.vizText
     }
 
     let shown = ''
@@ -211,10 +217,10 @@ export class Orchestrator {
       const resultId = this.results.add(def.name, out.llm, out.data)
       // Final privacy check: any raw category value that slipped into the result is replaced by its code.
       const content = masker.maskText(JSON.stringify({ result_id: resultId, ...out.llm }))
-      cb.onTool?.({ ...ev, status: 'done', summary: masker.unmaskText(out.summary), resultId })
+      cb.onTool?.({ ...ev, status: 'done', summary: masker.unmaskText(out.summary), resultId, view: out.view })
       return { callId: call.id, name: call.name, content }
     } catch (e: any) {
-      const known = ['ToolFailure', 'StatsError', 'DataError', 'GuardError', 'TimeoutError'].includes(e?.name)
+      const known = ['ToolFailure', 'TableError', 'StatsError', 'DataError', 'GuardError', 'TimeoutError'].includes(e?.name)
       return fail(known ? e.message : `The tool failed${e?.message ? ': ' + String(e.message).slice(0, 300) : '.'}`)
     }
   }

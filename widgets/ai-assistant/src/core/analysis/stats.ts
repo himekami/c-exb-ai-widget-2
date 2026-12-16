@@ -461,6 +461,8 @@ export function trend (ds: Dataset, dateField: string, interval: Interval, value
     periods: series.length,
     series: series.length > 60 ? undefined : series,
     series_note: series.length > 60 ? `${series.length} periods; the full series is kept in the widget for charts.` : undefined,
-    trend: fit
+    trend: fit,
+    /** Local only: removed by the tool before anything goes to the LLM. */
+    full_series: series
   }
 }

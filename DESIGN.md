@@ -1,6 +1,6 @@
 # AI Assistant widget for ArcGIS Experience Builder — design
 
-Status: **phase 1 built and tested (see section 13). Phases 2–4 need approval.**
+Status: **phases 1 and 2 built and tested (sections 13 and 14). Phases 3–4 need approval.**
 
 Target: ArcGIS Experience Builder (Developer Edition) 1.22, apps hosted on or using data from ArcGIS Enterprise 12.1.
 
@@ -214,4 +214,34 @@ Differences from the plan above:
 - **Hot spots** draw a results layer on the map. Only class counts and Moran's I go to the LLM.
 
 Not verified yet: running inside Experience Builder Developer Edition 1.22 against an Enterprise 12.1 portal. The code was type-checked against stand-in jimu types and bundled for the browser, but not run in ExB.
+
+## 14. Phase 2 as built
+
+Built: `make_chart` and `make_infographic` in a new **infographics** tool group (on by default, with a checkbox under Guardrails › Enabled tools), an SVG chart renderer, chart and infographic cards, and export.
+
+How it works:
+
+- The LLM passes a `result_id` from an earlier statistics tool and names columns (`values`, `x`, `y`). The widget turns the stored result into a table (`core/viz/table.ts`), builds a chart model with codes turned back into names (`core/viz/chart.ts`) and draws it (`core/viz/render.ts`). The LLM gets back only what was drawn (type, number of items, notes), never new figures.
+- Key figures in infographics are read from stored results by path, for example `groups[DISTRICT=G3].count` or `trend.change_first_to_last_pct`. A wrong path returns an error listing the available keys, so the model can correct it. The model cannot type its own numbers into a key figure.
+- Charts are built as a plain SVG node tree. React renders it for display; the same tree is serialised (with all text escaped) for SVG and PNG export. No HTML is built from strings.
+- Local-only detail: scatter plots use up to 2,000 sampled records, and long trend series are kept for charts. Neither is sent to the LLM; tests check this.
+- Chart wording (notes, "Other", hot spot classes, statistic names) follows the app language.
+
+Design choices from the chart guidelines used:
+
+- Types: bar, column, line, **share** (a tall segmented bar), histogram and scatter. Pie and donut are drawn as share charts; parts beyond six are folded into "Other".
+- One value axis per chart; at most four series; a legend only for two or more series.
+- Bars at most 24 px thick with 4 px rounded data ends, 2 px lines, 8 px end dots with a surface ring, hairline grid, text always in text colours.
+- A colour-blind-checked palette (validated for light and dark surfaces). Light-mode slots 2–5 are below 3:1 contrast, so every chart has a data table view.
+- Hover and keyboard focus show values; every chart has a table view and CSV download.
+
+Differences from the plan:
+
+- **No d3:** scales, ticks and layout are a few hundred lines in `core/viz/`, so the d3 packages listed in section 12 were not needed.
+- **Pie and donut** are drawn as share charts (above).
+- **Infographic export** is a self-contained HTML file rather than PNG. Single charts export as SVG, PNG or CSV.
+- **"Send to map" overlay** is deferred.
+- **Existing apps** keep their saved tool groups, so charts must be ticked on in apps configured before phase 2.
+
+Checks: type check clean, 61 tests pass (18 new), browser bundle about 163 KB gzipped. The sample charts were rendered to PNG and checked by eye for label collisions and clipping. Not yet run inside Experience Builder.
 

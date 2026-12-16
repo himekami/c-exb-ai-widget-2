@@ -5,6 +5,7 @@ import { type AggStat, type Interval, correlation, describe, group, histogram, r
 import { defaultBand, fromLocalMetres, giStar, gridCounts, moransI, neighbours, summarise, toLocalMetres, type HotClass } from '../analysis/hotspot'
 import type { LayerEntry } from '../data/service'
 import { domainLabel } from '../privacy/fields'
+import { scatterSample } from '../viz/table'
 
 const LAYER: JsonSchema = { type: 'string', description: 'Layer id from list_layers, e.g. "L1".' }
 const WHERE: JsonSchema = { type: 'string', description: 'Optional SQL where clause on the layer fields. Use value codes (e.g. ZONE = \'G3\') for coded fields.', maxLength: 2000 }
@@ -105,7 +106,8 @@ export const statisticsTools: ToolDef[] = [
       const where = ctx.data.prepareWhere(entry, args.where)
       const ds = await ctx.data.load(entry, args.fields, where, { signal: ctx.signal })
       const out = correlation(ds, args.fields, args.method ?? 'pearson', ctx.policy)
-      return { llm: { layer: entry.id, ...out }, summary: `${(out.method as string)} correlation of ${args.fields.length} fields` }
+      const names = (args.fields as string[]).map(f => ctx.data.field(entry, f).name)
+      return { llm: { layer: entry.id, ...out }, summary: `${(out.method as string)} correlation of ${args.fields.length} fields`, data: { sample: scatterSample(ds.rows, names) } }
     }
   },
   {
@@ -122,7 +124,8 @@ export const statisticsTools: ToolDef[] = [
       const where = ctx.data.prepareWhere(entry, args.where)
       const ds = await ctx.data.load(entry, [args.dependent, ...args.explanatory], where, { signal: ctx.signal })
       const out = regression(ds, args.dependent, args.explanatory, ctx.policy)
-      return { llm: { layer: entry.id, ...out }, summary: `Regression of ${out.dependent as string}: R² ${String(out.r2)}` }
+      const names = [args.dependent, ...args.explanatory].map((f: string) => ctx.data.field(entry, f).name)
+      return { llm: { layer: entry.id, ...out }, summary: `Regression of ${out.dependent as string}: R² ${String(out.r2)}`, data: { sample: scatterSample(ds.rows, names) } }
     }
   },
   {
@@ -148,9 +151,9 @@ export const statisticsTools: ToolDef[] = [
       const where = ctx.data.prepareWhere(entry, args.where)
       const stat = args.stat ?? 'count'
       const ds = await ctx.data.load(entry, [dateField, ...(args.value_field ? [args.value_field] : [])], where, { signal: ctx.signal })
-      const out = trend(ds, dateField, args.interval as Interval, args.value_field, stat, ctx.policy)
+      const { full_series: series, ...out } = trend(ds, dateField, args.interval as Interval, args.value_field, stat, ctx.policy)
       const t = out.trend as Record<string, unknown>
-      return { llm: { layer: entry.id, ...out }, summary: `${stat} per ${args.interval as string}: ${String(t.direction ?? t.note)}` }
+      return { llm: { layer: entry.id, ...out }, summary: `${stat} per ${args.interval as string}: ${String(t.direction ?? t.note)}`, data: { series } }
     }
   },
   {

@@ -5,7 +5,7 @@
 
 export type ProviderType = 'openai-compatible' | 'anthropic' | 'openrouter'
 
-export type ToolGroup = 'discovery' | 'statistics' | 'map'
+export type ToolGroup = 'discovery' | 'statistics' | 'map' | 'infographics'
 
 export type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
 
@@ -106,7 +106,7 @@ export const DEFAULT_SETTINGS: WidgetSettings = {
     maxToolCallsPerTurn: 8,
     maxTurns: 50,
     requestsPerMinute: 20,
-    enabledToolGroups: ['discovery', 'statistics', 'map'],
+    enabledToolGroups: ['discovery', 'statistics', 'map', 'infographics'],
     confirmMapActions: false,
     piiCheck: true,
     blockedPhrases: [],

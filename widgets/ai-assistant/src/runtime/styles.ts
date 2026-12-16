@@ -52,6 +52,41 @@ export const STYLES = `
 .ai-assistant .ai-overlay { position: absolute; inset: 0; background: var(--ai-bg); display: flex; flex-direction: column; z-index: 2; }
 .ai-assistant .ai-overlay .ai-list pre { font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--ai-bg2); padding: 6px; border-radius: 4px; margin: 0; }
 .ai-assistant .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* Charts: validated categorical palette, light and dark steps (see core/viz/render.ts). */
+.ai-assistant { --aia-surface: #ffffff; --aia-text: #191919; --aia-text2: #666666; --aia-grid: #e7e7e7; --aia-axis: #c2c2c2; --aia-other: #a3a3a3; --aia-hover: rgba(11,11,11,.06);
+  --aia-s1: #257de0; --aia-s2: #f47230; --aia-s3: #00b894; --aia-s4: #f2a600; --aia-s5: #ee7fac; --aia-s6: #008a17; --aia-s7: #6a4ce2; --aia-s8: #ec4647;
+  --aia-on-s1: #ffffff; --aia-on-s2: #ffffff; --aia-on-s3: #ffffff; --aia-on-s4: #0b0b0b; --aia-on-s5: #ffffff; --aia-on-s6: #ffffff; --aia-on-s7: #ffffff; --aia-on-s8: #ffffff; }
+.ai-assistant.aia-dark { --aia-surface: #191919; --aia-text: #efefef; --aia-text2: #9c9c9c; --aia-grid: #303030; --aia-axis: #474747; --aia-other: #6b6b6b; --aia-hover: rgba(255,255,255,.08);
+  --aia-s1: #338ced; --aia-s2: #e76624; --aia-s3: #00a888; --aia-s4: #d28e05; --aia-s5: #e24d8b; --aia-s6: #0aac23; --aia-s7: #9887ef; --aia-s8: #eb6263;
+  --aia-on-s1: #ffffff; --aia-on-s2: #ffffff; --aia-on-s3: #ffffff; --aia-on-s4: #ffffff; --aia-on-s5: #ffffff; --aia-on-s6: #ffffff; --aia-on-s7: #ffffff; --aia-on-s8: #ffffff; }
+.ai-assistant .ai-msg.has-view { max-width: 100%; width: 100%; }
+.ai-assistant .aia-chart { margin: 6px 0; padding: 4px; background: var(--aia-surface); color: var(--aia-text); border: 1px solid var(--ai-border); border-radius: 8px; }
+.ai-assistant .aia-toolbar { display: flex; align-items: center; gap: 2px; }
+.ai-assistant .aia-grow { flex: 1; }
+.ai-assistant .aia-plot { position: relative; }
+.ai-assistant .aia-svg { display: block; width: 100%; height: auto; }
+.ai-assistant rect.aia-mark { outline: none; }
+.ai-assistant rect.aia-mark:hover, .ai-assistant rect.aia-mark:focus-visible { fill: var(--aia-hover); }
+.ai-assistant rect.aia-mark:focus-visible { stroke: var(--ai-primary); stroke-width: 1.5; }
+.ai-assistant circle.aia-mark:hover { stroke: var(--aia-text); }
+.ai-assistant .aia-tip { position: absolute; transform: translate(-50%, calc(-100% - 10px)); pointer-events: none; z-index: 1; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+  background: var(--aia-surface); color: var(--aia-text); border: 1px solid var(--ai-border); border-radius: 6px; padding: 4px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.ai-assistant .aia-tip-head, .ai-assistant .aia-tip span { color: var(--aia-text2); }
+.ai-assistant .aia-table-wrap { overflow: auto; max-height: 320px; }
+.ai-assistant .aia-table-wrap caption { text-align: left; font-weight: 600; padding: 2px 0 4px; }
+.ai-assistant .aia-table-wrap td { text-align: right; font-variant-numeric: tabular-nums; }
+.ai-assistant .aia-note { font-size: 11px; color: var(--aia-text2); margin-top: 4px; }
+.ai-assistant .aia-note.error { color: var(--ai-danger); }
+.ai-assistant .aia-info { margin: 6px 0; padding: 8px 10px; background: var(--aia-surface); color: var(--aia-text); border: 1px solid var(--ai-border); border-radius: 8px; }
+.ai-assistant .aia-info .aia-chart { border: none; padding: 0; }
+.ai-assistant .aia-info-title { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
+.ai-assistant .aia-info-sub { font-size: 12px; color: var(--aia-text2); }
+.ai-assistant .aia-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.ai-assistant .aia-kpi { border: 1px solid var(--ai-border); border-radius: 6px; padding: 8px; }
+.ai-assistant .aia-kpi-label { font-size: 12px; color: var(--aia-text2); }
+.ai-assistant .aia-kpi-value { font-size: 22px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.ai-assistant .aia-kpi-delta { font-size: 12px; color: var(--aia-text2); }
+.ai-assistant .aia-narrative { margin: 8px 0; line-height: 1.5; }
 @keyframes ai-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .ai-assistant .ai-tool.running .dot { animation: none; } }
 `

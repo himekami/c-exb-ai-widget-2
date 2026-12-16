@@ -8,6 +8,8 @@ import defaultMessages from './translations/default'
 import { STYLES } from './styles'
 import { Markdown } from './components/markdown'
 import { ConfirmBar, Inspector, KeyPrompt, ToolCard, type Translate } from './components/parts'
+import { ChartView, InfographicView } from './components/charts'
+import type { VizText } from '../core/viz/text'
 import { createMapController, queryableLayers } from './arcgis-env'
 import { resolveSettings, validateProvider } from '../core/settings'
 import { createAdapter, keyRequired } from '../core/llm'
@@ -30,6 +32,17 @@ interface Env { data: DataService, masker: CategoryMasker, map: MapController | 
 let seq = 0
 const uid = (): string => `m${Date.now().toString(36)}${(seq++).toString(36)}`
 
+/** True when the widget sits on a dark background (ExB dark themes), so charts use their dark steps. */
+function isDarkBackground (el: HTMLElement | null): boolean {
+  for (let n: HTMLElement | null = el, i = 0; n && i < 8; n = n.parentElement, i++) {
+    const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(n).backgroundColor)
+    if (!m || (m[4] !== undefined && Number(m[4]) < 0.5)) continue
+    const [r, g, b] = [m[1], m[2], m[3]].map(v => Number(v) / 255)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4
+  }
+  return false
+}
+
 function readKey (storageKey: string): string {
   try { return window.sessionStorage.getItem(storageKey) ?? '' } catch { return '' }
 }
@@ -37,6 +50,8 @@ function readKey (storageKey: string): string {
 const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
   const settings = React.useMemo(() => resolveSettings(props.config), [props.config])
   const t: Translate = React.useCallback((id, values) => props.intl.formatMessage({ id, defaultMessage: (defaultMessages as any)[id] ?? id }, values), [props.intl])
+  const vizText: VizText = React.useCallback((id, values) => t(id, values), [t])
+  const locale = props.intl?.locale ?? 'en'
   const mapWidgetId = props.useMapWidgetIds?.[0]
   const providerName = settings.provider.type === 'anthropic' ? t('providerAnthropic') : settings.provider.type === 'openrouter' ? t('providerOpenrouter') : t('providerOpenai')
   const storageKey = `exb-ai-assistant:${props.id}:${settings.provider.type}`
@@ -53,6 +68,16 @@ const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
   const [confirm, setConfirm] = React.useState<{ text: string, ok: string, resolve: (v: boolean) => void } | null>(null)
   const abortRef = React.useRef<AbortController | null>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const [dark, setDark] = React.useState(false)
+
+  React.useEffect(() => {
+    const check = (): void => setDark(isDarkBackground(rootRef.current))
+    check()
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)')
+    mq?.addEventListener?.('change', check)
+    return () => mq?.removeEventListener?.('change', check)
+  }, [props.theme])
 
   React.useEffect(() => { setApiKey(readKey(storageKey)) }, [storageKey])
 
@@ -92,6 +117,7 @@ const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
       data: env.data,
       masker: env.masker,
       map: env.map,
+      vizText,
       promptVars: {
         appTitle: String(state?.appConfig?.attributes?.title ?? ''),
         date: new Date().toISOString().slice(0, 10),
@@ -100,7 +126,7 @@ const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [env, apiKey, JSON.stringify(settings), problems.length, needKey])
+  }, [env, apiKey, JSON.stringify(settings), problems.length, needKey, vizText])
 
   // A new orchestrator means a new conversation.
   React.useEffect(() => { setMessages([]); setRequests([]) }, [orchestrator])
@@ -232,11 +258,14 @@ const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
             </React.Fragment>
           )}
           {messages.map(m => (
-            <div key={m.id} className={`ai-msg ${m.role}${m.error ? ' error' : ''}`}>
+            <div key={m.id} className={`ai-msg ${m.role}${m.error ? ' error' : ''}${m.tools.some(ev => ev.view) ? ' has-view' : ''}`}>
               <span className='sr-only'>{m.role === 'user' ? t('you') : m.role === 'assistant' ? t('assistant') : ''}</span>
               {m.role === 'assistant' && settings.ui.showToolCards && m.tools.length > 0 && (
                 <div className='ai-tools'>{m.tools.map(ev => <ToolCard key={ev.id} ev={ev} t={t} />)}</div>
               )}
+              {m.tools.filter(ev => ev.view).map(ev => (ev.view!.kind === 'chart'
+                ? <ChartView key={`v${ev.id}`} model={ev.view!.chart} t={t} vizText={vizText} locale={locale} />
+                : <InfographicView key={`v${ev.id}`} info={ev.view!.info} t={t} vizText={vizText} locale={locale} />))}
               {m.role === 'assistant' ? (m.text ? <Markdown text={m.text} /> : (busy && !m.tools.length ? <span aria-label={t('toolRunning')}>…</span> : null)) : m.text}
             </div>
           ))}
@@ -260,7 +289,7 @@ const Widget = (props: AllWidgetProps<IMConfig>): React.ReactElement => {
   }
 
   return (
-    <div className='ai-assistant jimu-widget'>
+    <div ref={rootRef} className={`ai-assistant jimu-widget${dark ? ' aia-dark' : ''}`}>
       <style>{STYLES}</style>
       {mapWidgetId && <JimuMapViewComponent useMapWidgetId={mapWidgetId} onActiveViewChange={(v: JimuMapView) => setJmv(v ?? null)} />}
       <div className='ai-head'>

@@ -138,7 +138,7 @@ const Setting = (props: AllWidgetSettingProps<IMConfig>): React.ReactElement => 
           </Select>
         </SettingRow>
         <SettingRow flow='wrap' label={t('toolGroups')}>
-          {([['discovery', 'groupDiscovery'], ['statistics', 'groupStatistics'], ['map', 'groupMap']] as Array<[ToolGroup, string]>).map(([grp, label]) => (
+          {([['discovery', 'groupDiscovery'], ['statistics', 'groupStatistics'], ['map', 'groupMap'], ['infographics', 'groupInfographics']] as Array<[ToolGroup, string]>).map(([grp, label]) => (
             <label key={grp} className='d-flex align-items-center w-100' style={{ gap: 6 }}>
               <Checkbox checked={g.enabledToolGroups.includes(grp)} onChange={(e: any) => toggleGroup(grp, e.target.checked)} /> {t(label)}
             </label>

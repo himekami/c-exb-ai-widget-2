@@ -41,6 +41,7 @@ export default {
   groupDiscovery: 'Layer discovery',
   groupStatistics: 'Statistics',
   groupMap: 'Map actions',
+  groupInfographics: 'Charts and infographics',
   confirmMapActions: 'Ask before changing the map',
   piiCheck: 'Warn before sending personal data',
   blockedPhrases: 'Blocked phrases (one per line)',

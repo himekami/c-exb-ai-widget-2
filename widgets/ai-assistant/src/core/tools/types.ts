@@ -4,6 +4,12 @@ import type { CategoryMasker } from '../privacy/masker'
 import type { Policy } from '../analysis/stats'
 import type { GuardrailSettings, ToolGroup } from '../settings'
 import type { MapController } from '../map/controller'
+import type { ChartModel } from '../viz/chart'
+import type { InfographicModel } from '../viz/infographic'
+import type { VizText } from '../viz/text'
+
+/** Something the widget draws in the chat (never sent to the LLM). */
+export type ToolView = { kind: 'chart', chart: ChartModel } | { kind: 'infographic', info: InfographicModel }
 
 export interface StoredResult {
   id: string
@@ -36,6 +42,8 @@ export interface ToolContext {
   map: MapController | null
   results: ResultStore
   signal?: AbortSignal
+  /** Wording for charts in the app language (English when absent). */
+  text?: VizText
 }
 
 export interface ToolOutput {
@@ -43,8 +51,10 @@ export interface ToolOutput {
   llm: Record<string, unknown>
   /** One-line summary for the tool card (codes are turned back into names for display). */
   summary: string
-  /** Local-only detail for the UI. */
+  /** Local-only detail kept with the result (e.g. scatter samples, long series). */
   data?: unknown
+  /** Chart or infographic drawn in the chat (display only, names not codes). */
+  view?: ToolView
 }
 
 export interface ToolDef {

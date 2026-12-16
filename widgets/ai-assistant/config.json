@@ -23,7 +23,7 @@
     "maxToolCallsPerTurn": 8,
     "maxTurns": 50,
     "requestsPerMinute": 20,
-    "enabledToolGroups": ["discovery", "statistics", "map"],
+    "enabledToolGroups": ["discovery", "statistics", "map", "infographics"],
     "confirmMapActions": false,
     "piiCheck": true,
     "blockedPhrases": [],

@@ -1,4 +1,7 @@
+import { VIZ_TEXT_EN } from '../../core/viz/text'
+
 export default {
+  ...VIZ_TEXT_EN,
   _widgetLabel: 'AI Assistant',
   title: 'AI Assistant',
   welcome: 'Ask me about the layers on the map: summaries, comparisons, trends, hot spots, or map changes such as filters and styles. Your data stays in this browser; only summary figures are sent to the AI provider.',
@@ -50,5 +53,13 @@ export default {
   copy: 'Copy',
   providerOpenai: 'OpenAI-compatible provider',
   providerAnthropic: 'Anthropic',
-  providerOpenrouter: 'OpenRouter'
+  providerOpenrouter: 'OpenRouter',
+  chartShowTable: 'Show table',
+  chartShowChart: 'Show chart',
+  downloadAs: 'Download {format}',
+  downloadHtml: 'Download HTML',
+  downloadFailed: 'The file could not be created in this browser.',
+  tableLimited: 'First {shown} of {total} rows. Download the CSV for all rows.',
+  infoSources: 'Source: {sources}',
+  infoComputed: 'Figures computed in this browser from the map layers.'
 }
